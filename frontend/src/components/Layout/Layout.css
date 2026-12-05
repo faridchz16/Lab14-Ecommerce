@@ -104,6 +104,22 @@
   .layout__main {
     padding: 20px 16px;
   }
+
+  /* One row of links on phones: no separator before Exámenes. */
+  .layout__nav {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .layout__nav a {
+    padding: 8px 10px;
+  }
+
+  .layout__nav a.layout__nav-secondary {
+    margin-left: 0;
+    border-left: 0;
+    border-radius: 8px;
+  }
 }
 
 .layout__badge {

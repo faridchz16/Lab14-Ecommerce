@@ -47,13 +47,16 @@
 
 .cart-line {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto auto auto;
+  /* Fixed widths so the columns line up from one line to the next. */
+  grid-template-columns: 96px minmax(0, 1fr) 140px 100px 72px;
+  grid-template-areas: 'media info quantity subtotal remove';
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
 }
 
 .cart-line__media {
+  grid-area: media;
   display: grid;
   place-items: center;
   width: 96px;
@@ -93,7 +96,17 @@
   font-size: 13px;
 }
 
+.cart-line__info {
+  grid-area: info;
+}
+
+.cart-line__remove {
+  grid-area: remove;
+  justify-self: end;
+}
+
 .cart-line__quantity {
+  grid-area: quantity;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -125,6 +138,7 @@
 }
 
 .cart-line__subtotal {
+  grid-area: subtotal;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -201,8 +215,14 @@
       'summary';
   }
 
+  /* Phone: image and name, then quantity, then subtotal and Quitar. */
   .cart-line {
     grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas:
+      'media info'
+      'quantity quantity'
+      'subtotal remove';
+    gap: 12px;
   }
 
   .cart-line__media {
@@ -210,17 +230,8 @@
     height: 48px;
   }
 
-  .cart-line__quantity,
-  .cart-line__subtotal {
-    grid-column: span 1;
-  }
-
   .cart-line__subtotal {
     align-items: flex-start;
-  }
-
-  .cart-line__remove {
-    justify-self: end;
   }
 }
 
