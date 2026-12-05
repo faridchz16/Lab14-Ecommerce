@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { authService } from '../../services/authService.js';
 import { ERROR_KIND, parseApiError } from '../../services/errors.js';
 import { safeNextPath } from '../../utils/safeRedirect.js';
@@ -20,14 +21,15 @@ function loginErrorMessage(error) {
 }
 
 /**
- * /ingresar: controlled username/password form. On success it returns to
- * the page given in ?next= (only paths inside the app) or to the catalog.
- * onLogin receives { token, user }; by default the page only navigates.
+ * /ingresar: controlled username/password form. On success it stores the
+ * session through AuthContext and returns to the page given in ?next=
+ * (only paths inside the app) or to the catalog.
  */
-function LoginPage({ onLogin }) {
+function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextPath = safeNextPath(searchParams.get('next'));
+  const { isAuthenticated, login } = useAuth();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,7 +50,7 @@ function LoginPage({ onLogin }) {
     setError(null);
     try {
       const session = await authService.login(form);
-      await onLogin?.(session);
+      login(session);
       navigate(nextPath, { replace: true });
     } catch (err) {
       const parsed = parseApiError(err);
@@ -58,6 +60,12 @@ function LoginPage({ onLogin }) {
       }
     }
   };
+
+  // Already logged in (e.g. opened /ingresar from history): nothing to do here.
+  // While submitting, handleSubmit itself navigates after a successful login.
+  if (isAuthenticated && !isSubmitting) {
+    return <Navigate to={nextPath} replace />;
+  }
 
   return (
     <section className="login-page">

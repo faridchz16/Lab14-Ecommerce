@@ -5,6 +5,7 @@ import ErrorMessage from '../../components/ErrorMessage/ErrorMessage.jsx';
 import Pagination from '../../components/Pagination/Pagination.jsx';
 import ProductGrid from '../../components/ProductGrid/ProductGrid.jsx';
 import ProductGridSkeleton from '../../components/ProductGridSkeleton/ProductGridSkeleton.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useCategories } from '../../hooks/useCategories.js';
 import { useProducts } from '../../hooks/useProducts.js';
 import { parseApiError } from '../../services/errors.js';
@@ -19,6 +20,9 @@ function CatalogPage() {
   // or a shared link opens the same view. The slug is readable; the API
   // filters by id, so the slug is resolved with the loaded categories.
   const [searchParams, setSearchParams] = useSearchParams();
+  // Only profe or staff see Nuevo producto, Editar and Eliminar (the API
+  // enforces the same rule; hiding them avoids buttons that end in 403).
+  const { canManageCatalog } = useAuth();
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
   const slug = searchParams.get('categoria') ?? '';
 
@@ -135,9 +139,11 @@ function CatalogPage() {
           <button type="button" className="btn btn-secondary" onClick={reload} disabled={isLoading}>
             ↻ Actualizar
           </button>
-          <Link className="btn btn-primary" to="/catalogo/nuevo">
-            + Nuevo producto
-          </Link>
+          {canManageCatalog && (
+            <Link className="btn btn-primary" to="/catalogo/nuevo">
+              + Nuevo producto
+            </Link>
+          )}
         </div>
       </header>
 
@@ -211,7 +217,7 @@ function CatalogPage() {
         <ProductGrid
           products={products}
           isRefreshing={isLoading}
-          onDelete={handleDelete}
+          onDelete={canManageCatalog ? handleDelete : undefined}
           deletingId={deletingId}
           deleteErrors={deleteErrors}
         />

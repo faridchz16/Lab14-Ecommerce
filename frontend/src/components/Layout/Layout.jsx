@@ -1,6 +1,44 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { displayName, useAuth } from '../../context/AuthContext.jsx';
 import { API_BASE_URL } from '../../services/config.js';
 import './Layout.css';
+
+/** Session area of the header: greeting and Salir, or the Ingresar link. */
+function SessionMenu() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  if (!isAuthenticated) {
+    // Come back to the current page after logging in.
+    const here = `${location.pathname}${location.search}`;
+    const to = location.pathname === '/ingresar' ? '/ingresar' : `/ingresar?next=${encodeURIComponent(here)}`;
+    return (
+      <Link className="btn btn-primary btn-sm" to={to}>
+        Ingresar
+      </Link>
+    );
+  }
+
+  const handleLogout = async () => {
+    setIsLeaving(true);
+    try {
+      await logout();
+    } finally {
+      setIsLeaving(false);
+    }
+  };
+
+  return (
+    <div className="layout__session">
+      <span className="layout__greeting">Hola, {displayName(user)}</span>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout} disabled={isLeaving}>
+        Salir
+      </button>
+    </div>
+  );
+}
 
 function Layout() {
   return (
@@ -20,6 +58,7 @@ function Layout() {
           </NavLink>
           <NavLink to="/exams/new">Nuevo examen</NavLink>
         </nav>
+        <SessionMenu />
       </header>
       <main className="layout__main">
         <Outlet />

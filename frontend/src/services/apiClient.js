@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { API_BASE_URL, API_TIMEOUT_MS, API_TOKEN } from './config.js';
+import { API_BASE_URL, API_TIMEOUT_MS } from './config.js';
+import { clearSession, getToken } from './session.js';
 
 /**
  * Shared Axios instance. Every request of the app goes through it, so the
@@ -15,11 +16,25 @@ const apiClient = axios.create({
 });
 
 // DRF TokenAuthentication expects: "Authorization: Token <key>".
+// The key comes from the logged-in session, read on every request.
 apiClient.interceptors.request.use((config) => {
-  if (API_TOKEN) {
-    config.headers.Authorization = `Token ${API_TOKEN}`;
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Token ${token}`;
   }
   return config;
+});
+
+// 401 to a request sent with the current token: the token was deleted or
+// expired on the server, so the session is closed. A 403 keeps it: the
+// user is logged in but lacks permission for that operation.
+apiClient.interceptors.response.use(undefined, (error) => {
+  const sentAuth = error?.config?.headers?.Authorization;
+  const token = getToken();
+  if (error?.response?.status === 401 && token && sentAuth === `Token ${token}`) {
+    clearSession();
+  }
+  return Promise.reject(error);
 });
 
 export default apiClient;

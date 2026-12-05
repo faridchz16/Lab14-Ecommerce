@@ -1,12 +1,18 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.jsx';
+import { authService } from '../../services/authService.js';
 import { categoryService } from '../../services/categoryService.js';
 import { productService } from '../../services/productService.js';
+import { clearSession, saveSession } from '../../services/session.js';
+import { BUYER, FakeAuthProvider, PROFE, STAFF } from '../../test/authTestUtils.jsx';
 import CatalogPage from './CatalogPage.jsx';
 
+vi.mock('../../services/authService.js', () => ({
+  authService: { login: vi.fn(), logout: vi.fn(), me: vi.fn() },
+}));
 vi.mock('../../services/productService.js', () => ({
   productService: { list: vi.fn(), remove: vi.fn(), get: vi.fn() },
 }));
@@ -46,12 +52,15 @@ function LocationDisplay() {
   return <span data-testid="location">{`${location.pathname}${location.search}`}</span>;
 }
 
-const renderPage = (entry = '/catalogo') =>
+// Most tests act as a profe user, who sees every catalog action.
+const renderPage = (entry = '/catalogo', user = PROFE) =>
   render(
-    <MemoryRouter initialEntries={[entry]}>
-      <CatalogPage />
-      <LocationDisplay />
-    </MemoryRouter>,
+    <FakeAuthProvider user={user}>
+      <MemoryRouter initialEntries={[entry]}>
+        <CatalogPage />
+        <LocationDisplay />
+      </MemoryRouter>
+    </FakeAuthProvider>,
   );
 
 const currentUrl = () => screen.getByTestId('location').textContent;
@@ -340,11 +349,13 @@ describe('CatalogPage after creating a product', () => {
 
   it('shows the notice sent by the form once and lets the user close it', async () => {
     render(
-      <MemoryRouter
-        initialEntries={[{ pathname: '/catalogo', state: { notice: { type: 'success', text: 'Se creó el producto “Cámara Deportiva” (#31).' } } }]}
-      >
-        <CatalogPage />
-      </MemoryRouter>,
+      <FakeAuthProvider user={PROFE}>
+        <MemoryRouter
+          initialEntries={[{ pathname: '/catalogo', state: { notice: { type: 'success', text: 'Se creó el producto “Cámara Deportiva” (#31).' } } }]}
+        >
+          <CatalogPage />
+        </MemoryRouter>
+      </FakeAuthProvider>,
     );
 
     expect(screen.getByText('Se creó el producto “Cámara Deportiva” (#31).')).toBeInTheDocument();
@@ -369,6 +380,27 @@ describe('CatalogPage edit and delete', () => {
   const askDelete = (user, name) => user.click(within(card(name)).getByRole('button', { name: `Eliminar ${name}` }));
   const confirmDelete = (user, name) =>
     user.click(screen.getByRole('button', { name: `Confirmar eliminación de ${name}` }));
+
+  it.each([
+    ['an anonymous visitor', null],
+    ['a buyer', BUYER],
+  ])('hides Nuevo producto, Editar and Eliminar from %s', async (_label, user) => {
+    renderPage('/catalogo', user);
+    await screen.findByText('Parlante Portátil');
+
+    expect(screen.queryByRole('link', { name: '+ Nuevo producto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Editar / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Eliminar / })).not.toBeInTheDocument();
+  });
+
+  it('shows every catalog action to staff without the profe group', async () => {
+    renderPage('/catalogo', STAFF);
+    await screen.findByText('Parlante Portátil');
+
+    expect(screen.getByRole('link', { name: '+ Nuevo producto' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Editar / })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^Eliminar / })).toHaveLength(2);
+  });
 
   it('gives every card an edit link and a delete button', async () => {
     renderPage();
@@ -509,8 +541,14 @@ describe('CatalogPage edit and delete', () => {
 });
 
 describe('Catalog route', () => {
+  // The whole App uses the real AuthProvider: a stored profe session, and
+  // the startup /me check answered with the same user.
+  afterEach(() => clearSession());
+
   beforeEach(() => {
     vi.resetAllMocks();
+    saveSession({ token: 'token-de-prueba', user: PROFE });
+    authService.me.mockResolvedValue(PROFE);
     categoryService.listAll.mockResolvedValue(CATEGORIES);
   });
 

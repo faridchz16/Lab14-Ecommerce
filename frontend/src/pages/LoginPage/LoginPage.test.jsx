@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../context/AuthContext.jsx';
 import { authService } from '../../services/authService.js';
+import { clearSession, getSession, saveSession, SESSION_STORAGE_KEY } from '../../services/session.js';
 import LoginPage from './LoginPage.jsx';
 
 vi.mock('../../services/authService.js', () => ({
@@ -19,14 +21,16 @@ function CurrentPath() {
   return <p data-testid="path">{`${location.pathname}${location.search}`}</p>;
 }
 
-const renderLogin = (entry = '/ingresar', props = {}) =>
+const renderLogin = (entry = '/ingresar') =>
   render(
-    <MemoryRouter initialEntries={[entry]}>
-      <Routes>
-        <Route path="/ingresar" element={<LoginPage {...props} />} />
-        <Route path="*" element={<CurrentPath />} />
-      </Routes>
-    </MemoryRouter>,
+    <AuthProvider>
+      <MemoryRouter initialEntries={[entry]}>
+        <Routes>
+          <Route path="/ingresar" element={<LoginPage />} />
+          <Route path="*" element={<CurrentPath />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
   );
 
 const fillAndSubmit = async (username = USERNAME, password = PASSWORD) => {
@@ -37,6 +41,7 @@ const fillAndSubmit = async (username = USERNAME, password = PASSWORD) => {
 
 describe('LoginPage', () => {
   beforeEach(() => vi.resetAllMocks());
+  afterEach(() => clearSession());
 
   it('is a controlled form with a password input', async () => {
     renderLogin();
@@ -46,16 +51,24 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
   });
 
-  it('sends the credentials, calls onLogin and goes to the catalog by default', async () => {
+  it('sends the credentials, stores the session and goes to the catalog by default', async () => {
     authService.login.mockResolvedValue(session);
-    const onLogin = vi.fn();
-    renderLogin('/ingresar', { onLogin });
+    renderLogin();
 
     await fillAndSubmit();
 
     expect(authService.login).toHaveBeenCalledWith({ username: USERNAME, password: PASSWORD });
-    expect(onLogin).toHaveBeenCalledWith(session);
     expect(await screen.findByTestId('path')).toHaveTextContent('/catalogo');
+    expect(getSession()).toEqual(session);
+    expect(JSON.parse(window.localStorage.getItem(SESSION_STORAGE_KEY))).toEqual(session);
+  });
+
+  it('sends an already logged-in user straight to ?next=', async () => {
+    saveSession(session);
+    authService.me.mockResolvedValue(session.user);
+    renderLogin('/ingresar?next=/exams');
+
+    expect(await screen.findByTestId('path')).toHaveTextContent('/exams');
   });
 
   it('returns to the page given in ?next=', async () => {

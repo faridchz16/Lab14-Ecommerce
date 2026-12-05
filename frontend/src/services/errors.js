@@ -55,12 +55,11 @@ export function parseApiError(error) {
     const { fieldErrors, general } = splitValidationErrors(data);
     return build(ERROR_KIND.VALIDATION, general || 'La API rechazó los datos enviados.', status, fieldErrors);
   }
-  if (status === 401 || status === 403) {
-    return build(
-      ERROR_KIND.AUTH,
-      data?.detail || 'Configura VITE_API_TOKEN con el token del usuario profe.',
-      status,
-    );
+  if (status === 401) {
+    return build(ERROR_KIND.AUTH, data?.detail || 'Ingresa con tu cuenta para continuar.', status);
+  }
+  if (status === 403) {
+    return build(ERROR_KIND.AUTH, data?.detail || 'Tu cuenta no tiene permiso para esta operación.', status);
   }
   if (status === 404) {
     return build(ERROR_KIND.NOT_FOUND, data?.detail || 'Actualiza el listado.', status);
