@@ -14,7 +14,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'first_name', 'last_name', 'email', 'is_staff', 'is_profe']
         read_only_fields = fields
 
-    def get_is_profe(self, user):
+    def get_is_profe(self, user) -> bool:
         return user.groups.filter(name=PROFE_GROUP).exists()
 
 
