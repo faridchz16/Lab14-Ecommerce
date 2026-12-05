@@ -51,6 +51,40 @@ describe('ProductCard', () => {
     expect(screen.getByRole('link', { name: 'Teclado Mecánico' })).toHaveAttribute('href', '/catalogo/4');
   });
 
+  describe('add to cart', () => {
+    const renderWithCart = (props, overrides = {}) =>
+      render(
+        <MemoryRouter>
+          <ProductCard product={{ ...baseProduct, ...overrides }} {...props} />
+        </MemoryRouter>,
+      );
+
+    it('calls onAddToCart with the product', async () => {
+      const onAddToCart = vi.fn();
+      renderWithCart({ onAddToCart });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Agregar al carrito: Teclado Mecánico' }));
+
+      expect(onAddToCart).toHaveBeenCalledWith(baseProduct);
+    });
+
+    it('shows how many units are already in the cart', () => {
+      renderWithCart({ onAddToCart: vi.fn(), cartQuantity: 2 });
+      expect(screen.getByRole('status')).toHaveTextContent('En el carrito: 2');
+    });
+
+    it('disables the button at the stock limit', () => {
+      renderWithCart({ onAddToCart: vi.fn(), cartQuantity: 15 });
+      expect(screen.getByRole('button', { name: /^Agregar al carrito/ })).toBeDisabled();
+      expect(screen.getByRole('status')).toHaveTextContent('En el carrito: 15 (máximo)');
+    });
+
+    it('disables the button when the product is sold out', () => {
+      renderWithCart({ onAddToCart: vi.fn() }, { stock: 0 });
+      expect(screen.getByRole('button', { name: /^Agregar al carrito/ })).toBeDisabled();
+    });
+  });
+
   it('has no actions unless they are requested', () => {
     renderCard();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

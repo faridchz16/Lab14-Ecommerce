@@ -7,6 +7,7 @@ import { authService } from '../../services/authService.js';
 import { categoryService } from '../../services/categoryService.js';
 import { productService } from '../../services/productService.js';
 import { clearSession, saveSession } from '../../services/session.js';
+import { CartProvider } from '../../context/CartContext.jsx';
 import { BUYER, FakeAuthProvider, PROFE, STAFF } from '../../test/authTestUtils.jsx';
 import CatalogPage from './CatalogPage.jsx';
 
@@ -56,10 +57,12 @@ function LocationDisplay() {
 const renderPage = (entry = '/catalogo', user = PROFE) =>
   render(
     <FakeAuthProvider user={user}>
-      <MemoryRouter initialEntries={[entry]}>
-        <CatalogPage />
-        <LocationDisplay />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={[entry]}>
+          <CatalogPage />
+          <LocationDisplay />
+        </MemoryRouter>
+      </CartProvider>
     </FakeAuthProvider>,
   );
 
@@ -350,11 +353,13 @@ describe('CatalogPage after creating a product', () => {
   it('shows the notice sent by the form once and lets the user close it', async () => {
     render(
       <FakeAuthProvider user={PROFE}>
-        <MemoryRouter
-          initialEntries={[{ pathname: '/catalogo', state: { notice: { type: 'success', text: 'Se creó el producto “Cámara Deportiva” (#31).' } } }]}
-        >
-          <CatalogPage />
-        </MemoryRouter>
+        <CartProvider>
+          <MemoryRouter
+            initialEntries={[{ pathname: '/catalogo', state: { notice: { type: 'success', text: 'Se creó el producto “Cámara Deportiva” (#31).' } } }]}
+          >
+            <CatalogPage />
+          </MemoryRouter>
+        </CartProvider>
       </FakeAuthProvider>,
     );
 

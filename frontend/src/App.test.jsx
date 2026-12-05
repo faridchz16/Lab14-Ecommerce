@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { CART_STORAGE_KEY } from './context/CartContext.jsx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
 import { authService } from './services/authService.js';
@@ -59,7 +60,7 @@ describe('Store routes', () => {
 
   it('shows Catálogo, Carrito, Mis pedidos and keeps Exámenes in the header', () => {
     renderApp('/catalogo');
-    const links = ['Catálogo', 'Carrito', 'Mis pedidos', 'Exámenes'].map((name) =>
+    const links = ['Catálogo', 'Carrito, 0 unidades', 'Mis pedidos', 'Exámenes'].map((name) =>
       screen.getByRole('link', { name }).getAttribute('href'),
     );
     expect(links).toEqual(['/catalogo', '/carrito', '/mis-pedidos', '/exams']);
@@ -136,6 +137,39 @@ describe('Store routes', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Salir' }));
 
       expect(await screen.findByRole('heading', { level: 1, name: 'Ingresar' })).toBeInTheDocument();
+    });
+  });
+
+  describe('one cart for every screen', () => {
+    const cartLink = (units) =>
+      screen.getByRole('link', { name: units === 1 ? 'Carrito, 1 unidad' : `Carrito, ${units} unidades` });
+
+    it('adds from the card and the detail, and the header counts every unit', async () => {
+      renderApp('/catalogo');
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Agregar al carrito: Parlante Portátil' }));
+      expect(cartLink(1)).toBeInTheDocument();
+      expect(screen.getByText('En el carrito: 1')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('link', { name: 'Parlante Portátil' }));
+      expect(await screen.findByText('En el carrito: 1 unidad.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+      expect(cartLink(2)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('link', { name: /Volver al catálogo/ }));
+      expect(await screen.findByText('En el carrito: 2')).toBeInTheDocument();
+      expect(cartLink(2)).toBeInTheDocument();
+    });
+
+    it('restores the stored cart when the app loads', () => {
+      window.localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify({
+          items: [{ productId: 5, name: 'Parlante Portátil', price: '189.90', image: null, stock: 20, quantity: 3 }],
+        }),
+      );
+      renderApp('/exams');
+      expect(cartLink(3)).toBeInTheDocument();
     });
   });
 });

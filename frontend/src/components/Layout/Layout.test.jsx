@@ -3,18 +3,21 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { BUYER, fakeAuth, FakeAuthProvider, STAFF } from '../../test/authTestUtils.jsx';
+import { CartProvider } from '../../context/CartContext.jsx';
 import Layout from './Layout.jsx';
 
 const renderLayout = (auth, entry = '/catalogo?categoria=audio') =>
   render(
     <FakeAuthProvider value={auth}>
-      <MemoryRouter initialEntries={[entry]}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="*" element={<p>Contenido</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={[entry]}>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="*" element={<p>Contenido</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     </FakeAuthProvider>,
   );
 

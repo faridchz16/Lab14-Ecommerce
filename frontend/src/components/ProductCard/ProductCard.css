@@ -122,3 +122,17 @@
   color: var(--color-primary);
   text-decoration: underline;
 }
+
+.product-card__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.product-card__in-cart {
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 600;
+}

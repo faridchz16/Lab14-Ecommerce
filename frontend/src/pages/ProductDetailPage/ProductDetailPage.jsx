@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useCart } from '../../context/CartContext.jsx';
 import { useProduct } from '../../hooks/useProduct.js';
 import { formatPrice } from '../../utils/currency.js';
 import { stockStatus } from '../../utils/stock.js';
@@ -8,12 +9,13 @@ import './ProductDetailPage.css';
 
 /**
  * /catalogo/:id: image, category, description, price, stock and the
- * "Agregar al carrito" button. onAddToCart is connected in the cart step.
+ * "Agregar al carrito" button (limited to the available stock).
  */
-function ProductDetailPage({ onAddToCart }) {
+function ProductDetailPage() {
   const { id } = useParams();
   const { product, isLoading, error, reload } = useProduct(id);
   const { canManageCatalog } = useAuth();
+  const { add, quantityOf } = useCart();
 
   return (
     <section className="product-detail">
@@ -27,15 +29,16 @@ function ProductDetailPage({ onAddToCart }) {
           Cargando producto…
         </div>
       )}
-      {product && <ProductDetail product={product} onAddToCart={onAddToCart} canEdit={canManageCatalog} />}
+      {product && <ProductDetail product={product} onAddToCart={add} inCart={quantityOf(product.id)} canEdit={canManageCatalog} />}
     </section>
   );
 }
 
-function ProductDetail({ product, onAddToCart, canEdit }) {
+function ProductDetail({ product, onAddToCart, inCart, canEdit }) {
   const { id, name, description, price, stock, image, category } = product;
   const status = stockStatus(stock);
   const isSoldOut = stock <= 0;
+  const atLimit = !isSoldOut && inCart >= stock;
 
   return (
     <article className="product-detail__card card" aria-labelledby="product-detail-name">
@@ -58,17 +61,27 @@ function ProductDetail({ product, onAddToCart, canEdit }) {
         <h1 id="product-detail-name">{name}</h1>
         <p className="product-detail__price">{formatPrice(price)}</p>
         <p className={`product-detail__stock product-detail__stock--${status.level}`}>{status.text}</p>
+        {inCart > 0 && (
+          <p className="product-detail__in-cart" role="status">
+            {atLimit
+              ? `Tienes en el carrito las ${inCart} unidades disponibles.`
+              : `En el carrito: ${inCart} ${inCart === 1 ? 'unidad' : 'unidades'}.`}
+          </p>
+        )}
         <p className="product-detail__description">{description || 'Este producto no tiene descripción.'}</p>
 
         <div className="product-detail__actions">
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => onAddToCart?.(product)}
-            disabled={isSoldOut || !onAddToCart}
+            onClick={() => onAddToCart(product)}
+            disabled={isSoldOut || atLimit}
           >
             Agregar al carrito
           </button>
+          <Link className="btn btn-secondary" to="/carrito">
+            Ver carrito
+          </Link>
           {canEdit && (
             <Link className="btn btn-secondary" to={`/catalogo/${id}/editar`}>
               Editar

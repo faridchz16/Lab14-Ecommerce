@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { displayName, useAuth } from '../../context/AuthContext.jsx';
+import { useCart } from '../../context/CartContext.jsx';
 import { API_BASE_URL } from '../../services/config.js';
 import './Layout.css';
 
@@ -40,6 +41,22 @@ function SessionMenu() {
   );
 }
 
+/** Carrito link with the number of units in the cart. */
+function CartLink() {
+  const { units } = useCart();
+  const label = units === 1 ? 'Carrito, 1 unidad' : `Carrito, ${units} unidades`;
+  return (
+    <NavLink to="/carrito" aria-label={label}>
+      Carrito
+      {units > 0 && (
+        <span className="layout__badge" aria-hidden="true">
+          {units}
+        </span>
+      )}
+    </NavLink>
+  );
+}
+
 function Layout() {
   return (
     <div className="layout">
@@ -53,7 +70,7 @@ function Layout() {
         </div>
         <nav className="layout__nav">
           <NavLink to="/catalogo">Catálogo</NavLink>
-          <NavLink to="/carrito">Carrito</NavLink>
+          <CartLink />
           <NavLink to="/mis-pedidos">Mis pedidos</NavLink>
           {/* Lab 12 quizzes stay reachable; "Nuevo examen" is on that page. */}
           <NavLink to="/exams" className={({ isActive }) => `layout__nav-secondary${isActive ? ' active' : ''}`}>

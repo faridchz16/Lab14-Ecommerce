@@ -106,3 +106,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.product-detail__in-cart {
+  margin: 0;
+  color: var(--color-success);
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -6,6 +6,7 @@ import Pagination from '../../components/Pagination/Pagination.jsx';
 import ProductGrid from '../../components/ProductGrid/ProductGrid.jsx';
 import ProductGridSkeleton from '../../components/ProductGridSkeleton/ProductGridSkeleton.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useCart } from '../../context/CartContext.jsx';
 import { useCategories } from '../../hooks/useCategories.js';
 import { useProducts } from '../../hooks/useProducts.js';
 import { parseApiError } from '../../services/errors.js';
@@ -23,6 +24,7 @@ function CatalogPage() {
   // Only profe or staff see Nuevo producto, Editar and Eliminar (the API
   // enforces the same rule; hiding them avoids buttons that end in 403).
   const { canManageCatalog } = useAuth();
+  const cart = useCart();
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
   const slug = searchParams.get('categoria') ?? '';
 
@@ -218,6 +220,8 @@ function CatalogPage() {
           products={products}
           isRefreshing={isLoading}
           onDelete={canManageCatalog ? handleDelete : undefined}
+          onAddToCart={cart.add}
+          cartQuantityOf={cart.quantityOf}
           deletingId={deletingId}
           deleteErrors={deleteErrors}
         />

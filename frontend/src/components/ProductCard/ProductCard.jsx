@@ -7,9 +7,18 @@ import './ProductCard.css';
 /**
  * Catalog card: image, nested category, name, price in soles and stock.
  * With editPath / onDelete it also shows the Editar and Eliminar actions;
- * deleteError explains a failed delete inside the card.
+ * deleteError explains a failed delete inside the card. With onAddToCart it
+ * shows "Agregar al carrito" (disabled when sold out or at the stock limit).
  */
-function ProductCard({ product, editPath, onDelete, isDeleting = false, deleteError = null }) {
+function ProductCard({
+  product,
+  editPath,
+  onDelete,
+  isDeleting = false,
+  deleteError = null,
+  onAddToCart,
+  cartQuantity = 0,
+}) {
   const { id, name, price, stock, image, category } = product;
   const titleId = `product-${id}-name`;
   const status = stockStatus(stock);
@@ -34,6 +43,24 @@ function ProductCard({ product, editPath, onDelete, isDeleting = false, deleteEr
         </h2>
         <p className="product-card__price">{formatPrice(price)}</p>
         <p className={`product-card__stock product-card__stock--${status.level}`}>{status.text}</p>
+        {onAddToCart && (
+          <div className="product-card__buy">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => onAddToCart(product)}
+              disabled={stock <= 0 || cartQuantity >= stock}
+              aria-label={`Agregar al carrito: ${name}`}
+            >
+              Agregar al carrito
+            </button>
+            {cartQuantity > 0 && (
+              <span className="product-card__in-cart" role="status">
+                {cartQuantity >= stock ? `En el carrito: ${cartQuantity} (máximo)` : `En el carrito: ${cartQuantity}`}
+              </span>
+            )}
+          </div>
+        )}
         {deleteError && (
           <p className="product-card__error" role="alert">
             <strong>No se pudo eliminar.</strong> {deleteError.title}: {deleteError.message}

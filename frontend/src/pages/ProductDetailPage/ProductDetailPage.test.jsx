@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { productService } from '../../services/productService.js';
 import { BUYER, FakeAuthProvider, PROFE } from '../../test/authTestUtils.jsx';
+import { CART_STORAGE_KEY, CartProvider } from '../../context/CartContext.jsx';
 import ProductDetailPage from './ProductDetailPage.jsx';
 
 vi.mock('../../services/productService.js', () => ({
@@ -22,14 +23,16 @@ const speaker = {
   category: audio,
 };
 
-const renderDetail = ({ user = BUYER, onAddToCart, id = '5' } = {}) =>
+const renderDetail = ({ user = BUYER, id = '5' } = {}) =>
   render(
     <FakeAuthProvider user={user}>
-      <MemoryRouter initialEntries={[`/catalogo/${id}`]}>
-        <Routes>
-          <Route path="/catalogo/:id" element={<ProductDetailPage onAddToCart={onAddToCart} />} />
-        </Routes>
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={[`/catalogo/${id}`]}>
+          <Routes>
+            <Route path="/catalogo/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
     </FakeAuthProvider>,
   );
 
@@ -50,19 +53,25 @@ describe('ProductDetailPage', () => {
     expect(screen.getByRole('link', { name: 'Audio' })).toHaveAttribute('href', '/catalogo?categoria=audio');
   });
 
-  it('adds the product to the cart with the button', async () => {
-    productService.get.mockResolvedValue(speaker);
-    const onAddToCart = vi.fn();
-    renderDetail({ onAddToCart });
+  it('adds the product to the cart up to the available stock', async () => {
+    productService.get.mockResolvedValue(speaker); // stock 2
+    renderDetail();
+    const button = await screen.findByRole('button', { name: 'Agregar al carrito' });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Agregar al carrito' }));
+    await userEvent.click(button);
+    expect(screen.getByText('En el carrito: 1 unidad.')).toBeInTheDocument();
 
-    expect(onAddToCart).toHaveBeenCalledWith(speaker);
+    await userEvent.click(button);
+    expect(screen.getByText('Tienes en el carrito las 2 unidades disponibles.')).toBeInTheDocument();
+    expect(button).toBeDisabled();
+    expect(JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY)).items).toEqual([
+      expect.objectContaining({ productId: 5, quantity: 2, price: '189.90', stock: 2 }),
+    ]);
   });
 
   it('disables "Agregar al carrito" when the product is sold out', async () => {
     productService.get.mockResolvedValue({ ...speaker, stock: 0 });
-    renderDetail({ onAddToCart: vi.fn() });
+    renderDetail();
 
     expect(await screen.findByText('Agotado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
