@@ -235,11 +235,34 @@ class ProductPermissionTests(CatalogApiTestCase):
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Product.objects.filter(pk=self.laptop.id).exists())
 
-    def test_agent_follows_project_policy(self):
-        # Same QuizPermission as the quiz API: the agent edits but never deletes.
+    def test_agent_only_reads_the_catalog(self):
+        # CatalogPermission: only profe/staff manage products; the agent reads.
         self.use_token(self.agente_token)
-        self.assertEqual(self.client.patch(product_url(self.laptop.id), {'stock': 1}, format='json').status_code, 200)
+        self.assertEqual(self.client.get(PRODUCTS_URL).status_code, 200)
+        self.assertEqual(self.client.patch(product_url(self.laptop.id), {'stock': 1}, format='json').status_code, 403)
         self.assertEqual(self.client.delete(product_url(self.laptop.id)).status_code, 403)
+        self.laptop.refresh_from_db()
+        self.assertEqual(self.laptop.stock, 5)
+
+    def test_buyer_reads_but_cannot_create_or_update(self):
+        self.use_token(self.customer_token)
+        self.assertEqual(self.client.get(product_url(self.laptop.id)).status_code, 200)
+        payload = {'category_id': self.audio.id, 'name': 'Micrófono', 'price': '99.00', 'stock': 3}
+        self.assertEqual(self.client.post(PRODUCTS_URL, payload, format='json').status_code, 403)
+        self.assertEqual(
+            self.client.patch(product_url(self.laptop.id), {'price': '1.00'}, format='json').status_code,
+            403,
+        )
+        self.assertFalse(Product.objects.filter(name='Micrófono').exists())
+        self.laptop.refresh_from_db()
+        self.assertEqual(self.laptop.price, Decimal('3299.00'))
+
+    def test_staff_without_group_can_write(self):
+        staff = User.objects.create_user(username='staff_prueba', is_staff=True)
+        self.use_token(Token.objects.create(user=staff))
+        response = self.client.patch(product_url(self.laptop.id), {'stock': 7}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.delete(product_url(self.speaker.id)).status_code, 204)
 
 
 class CategoryApiTests(CatalogApiTestCase):
@@ -257,6 +280,20 @@ class CategoryApiTests(CatalogApiTestCase):
     def test_create_requires_token(self):
         payload = {'name': 'Cámaras', 'slug': 'camaras'}
         self.assertEqual(self.client.post(CATEGORIES_URL, payload, format='json').status_code, 401)
+
+    def test_buyer_and_agent_cannot_write_categories(self):
+        payload = {'name': 'Cámaras', 'slug': 'camaras'}
+        for token in (self.customer_token, self.agente_token):
+            self.use_token(token)
+            self.assertEqual(self.client.post(CATEGORIES_URL, payload, format='json').status_code, 403)
+            self.assertEqual(
+                self.client.patch(category_url(self.audio.id), {'name': 'X'}, format='json').status_code,
+                403,
+            )
+            self.assertEqual(self.client.delete(category_url(self.laptops.id)).status_code, 403)
+        self.assertFalse(Category.objects.filter(slug='camaras').exists())
+        self.audio.refresh_from_db()
+        self.assertEqual(self.audio.name, 'Audio')
 
         self.use_token(self.profe_token)
         response = self.client.post(CATEGORIES_URL, payload, format='json')

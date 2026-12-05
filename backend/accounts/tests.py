@@ -144,3 +144,41 @@ class LogoutViewTests(AccountsTestCase):
     def test_anonymous_gets_401(self):
         response = LogoutView.as_view()(self.factory.post('/api/auth/logout/'))
         self.assertEqual(response.status_code, 401)
+
+
+class AuthRoutesTests(AccountsTestCase):
+    """End-to-end through the published URLs /api/auth/..."""
+
+    def test_login_me_logout_flow(self):
+        response = self.client.post(
+            '/api/auth/login/',
+            {'username': 'comprador_prueba', 'password': TEST_PASSWORD},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        auth = {'HTTP_AUTHORIZATION': f'Token {response.json()["token"]}'}
+
+        me = self.client.get('/api/auth/me/', **auth)
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()['username'], 'comprador_prueba')
+
+        self.assertEqual(self.client.post('/api/auth/logout/', **auth).status_code, 204)
+        # The deleted token no longer works.
+        self.assertEqual(self.client.get('/api/auth/me/', **auth).status_code, 401)
+
+    def test_login_wrong_password_route_returns_401(self):
+        response = self.client.post(
+            '/api/auth/login/',
+            {'username': 'comprador_prueba', 'password': 'incorrecta'},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()['detail'], INVALID_CREDENTIALS)
+
+    def test_me_is_get_only(self):
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.post('/api/auth/me/').status_code, 405)
+
+    def test_existing_routes_still_work(self):
+        for url in ('/api/', '/api/exams/', '/api/products/', '/api/categories/', '/api/schema/'):
+            self.assertEqual(self.client.get(url).status_code, 200, url)

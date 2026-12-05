@@ -13,6 +13,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('quiz.urls')),
     path('', include('catalog.urls')),
+    path('api/auth/', include('accounts.urls')),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema', template_name='quiz/swagger.html'), name='swagger-ui'),
     path('api/redoc/', redoc_view, name='redoc'),
