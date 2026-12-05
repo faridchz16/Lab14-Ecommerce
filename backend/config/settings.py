@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'quiz',
     'catalog',
     'orders',
+    'accounts',
 ]
 
 MIDDLEWARE = [
