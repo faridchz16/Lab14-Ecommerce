@@ -1,21 +1,41 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CART_STORAGE_KEY, CartProvider } from '../../context/CartContext.jsx';
+import { orderService } from '../../services/orderService.js';
+import { BUYER, FakeAuthProvider } from '../../test/authTestUtils.jsx';
 import CartPage from './CartPage.jsx';
+
+vi.mock('../../services/orderService.js', () => ({
+  orderService: { create: vi.fn(), list: vi.fn() },
+}));
 
 const speaker = { productId: 5, name: 'Parlante Portátil', price: '189.90', image: 'http://x/parlante.png', stock: 4, quantity: 2 };
 const cable = { productId: 8, name: 'Cable USB-C', price: '0.10', image: null, stock: 10, quantity: 3 };
 
-const renderCart = (items = []) => {
+function Probe() {
+  const location = useLocation();
+  return (
+    <p data-testid="probe">
+      {`${location.pathname}${location.search}`}|{JSON.stringify(location.state)}
+    </p>
+  );
+}
+
+const renderCart = (items = [], user = BUYER) => {
   window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ items }));
   return render(
-    <CartProvider>
-      <MemoryRouter>
-        <CartPage />
-      </MemoryRouter>
-    </CartProvider>,
+    <FakeAuthProvider user={user}>
+      <CartProvider>
+        <MemoryRouter initialEntries={['/carrito']}>
+          <Routes>
+            <Route path="/carrito" element={<CartPage />} />
+            <Route path="*" element={<Probe />} />
+          </Routes>
+        </MemoryRouter>
+      </CartProvider>
+    </FakeAuthProvider>,
   );
 };
 
@@ -131,5 +151,111 @@ describe('CartPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Vaciar carrito' }));
 
     expect(screen.getByRole('heading', { name: 'Tu carrito está vacío' })).toBeInTheDocument();
+  });
+});
+
+describe('CartPage confirm order', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
+
+  it('sends a visitor without session to /ingresar?next=/carrito and keeps the cart', async () => {
+    renderCart([speaker], null);
+    expect(screen.getByText(/Te pediremos ingresar/)).toBeInTheDocument();
+
+    await confirm();
+
+    expect(screen.getByTestId('probe')).toHaveTextContent('/ingresar?next=%2Fcarrito');
+    expect(orderService.create).not.toHaveBeenCalled();
+    expect(storedItems()).toHaveLength(1);
+  });
+
+  it('sends the lines, empties the cart and opens /mis-pedidos with the confirmed order', async () => {
+    orderService.create.mockResolvedValue({ id: 42, total: '380.10', status: 'pending', items: [] });
+    renderCart([speaker, cable]);
+
+    await confirm();
+
+    expect(orderService.create).toHaveBeenCalledWith([
+      expect.objectContaining({ productId: 5, quantity: 2 }),
+      expect.objectContaining({ productId: 8, quantity: 3 }),
+    ]);
+    const probe = await screen.findByTestId('probe');
+    expect(probe).toHaveTextContent('/mis-pedidos');
+    expect(probe).toHaveTextContent('"createdOrder":{"id":42,"total":"380.10"}');
+    expect(storedItems()).toEqual([]);
+  });
+
+  it('disables the button while the order is being sent', async () => {
+    let resolve;
+    orderService.create.mockReturnValue(new Promise((done) => (resolve = done)));
+    renderCart([speaker]);
+
+    await confirm();
+
+    expect(screen.getByRole('button', { name: 'Enviando pedido…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Quitar Parlante Portátil del carrito' })).toBeDisabled();
+    resolve({ id: 1, total: '379.80' });
+    expect(await screen.findByTestId('probe')).toBeInTheDocument();
+  });
+
+  it('shows the 409 messages per product and keeps the cart', async () => {
+    orderService.create.mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          detail: 'No hay existencias suficientes para completar el pedido.',
+          items: [{ product_id: 5, requested: 2, available: 1, message: 'Solo queda 1 unidad de Parlante Portátil.' }],
+        },
+      },
+    });
+    renderCart([speaker, cable]);
+
+    await confirm();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se creó el pedido.');
+    expect(alert).toHaveTextContent('No hay existencias suficientes para completar el pedido.');
+    expect(alert).toHaveTextContent('Solo queda 1 unidad de Parlante Portátil.');
+    // The message also appears on the affected line.
+    expect(within(line('Parlante Portátil')).getByText('Solo queda 1 unidad de Parlante Portátil.')).toBeInTheDocument();
+    expect(within(line('Parlante Portátil')).getByLabelText('Cantidad')).toHaveAttribute('aria-invalid', 'true');
+    expect(storedItems()).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    expect(screen.queryByTestId('probe')).not.toBeInTheDocument();
+  });
+
+  it('hides the 409 messages once the cart is edited', async () => {
+    orderService.create.mockRejectedValue({
+      response: { status: 409, data: { detail: 'Sin stock.', items: [{ product_id: 5, message: 'Solo queda 1 unidad de Parlante Portátil.' }] } },
+    });
+    renderCart([speaker]);
+    await confirm();
+    await screen.findByRole('alert');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar una unidad de Parlante Portátil' }));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('explains a connection error and keeps the cart', async () => {
+    orderService.create.mockRejectedValue({ code: 'ERR_NETWORK' });
+    renderCart([speaker]);
+
+    await confirm();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El servidor de Django no responde');
+    expect(storedItems()).toHaveLength(1);
+  });
+
+  it('asks to log in again when the session expired (401)', async () => {
+    orderService.create.mockRejectedValue({ response: { status: 401, data: { detail: 'Token inválido.' } } });
+    renderCart([speaker]);
+
+    await confirm();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Tu sesión terminó');
+    expect(within(alert).getByRole('link', { name: 'Ingresar' })).toHaveAttribute('href', '/ingresar?next=%2Fcarrito');
   });
 });

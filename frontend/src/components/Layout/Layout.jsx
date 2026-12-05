@@ -8,6 +8,7 @@ import './Layout.css';
 /** Session area of the header: greeting and Salir, or the Ingresar link. */
 function SessionMenu() {
   const { user, isAuthenticated, logout } = useAuth();
+  const { clear: clearCart } = useCart();
   const location = useLocation();
   const [isLeaving, setIsLeaving] = useState(false);
 
@@ -27,6 +28,8 @@ function SessionMenu() {
     try {
       await logout();
     } finally {
+      // The next person using this browser must not see this user's cart.
+      clearCart();
       setIsLeaving(false);
     }
   };

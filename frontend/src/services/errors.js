@@ -10,6 +10,7 @@ export const ERROR_KIND = {
   VALIDATION: 'validation',
   AUTH: 'auth',
   NOT_FOUND: 'not_found',
+  CONFLICT: 'conflict',
   SERVER: 'server',
   UNKNOWN: 'unknown',
 };
@@ -20,6 +21,7 @@ const TITLES = {
   [ERROR_KIND.VALIDATION]: 'Revisa los datos del formulario',
   [ERROR_KIND.AUTH]: 'No tienes permiso para esta operación',
   [ERROR_KIND.NOT_FOUND]: 'El recurso ya no existe',
+  [ERROR_KIND.CONFLICT]: 'No se pudo completar la operación',
   [ERROR_KIND.SERVER]: 'Error interno del servidor',
   [ERROR_KIND.UNKNOWN]: 'Ocurrió un error inesperado',
 };
@@ -64,10 +66,31 @@ export function parseApiError(error) {
   if (status === 404) {
     return build(ERROR_KIND.NOT_FOUND, data?.detail || 'Actualiza el listado.', status);
   }
+  if (status === 409) {
+    // The current state of the data blocks the operation (e.g. not enough
+    // stock). items carries one message per affected product, if any.
+    const parsed = build(ERROR_KIND.CONFLICT, data?.detail || 'Los datos cambiaron; actualiza e inténtalo de nuevo.', status);
+    parsed.items = Array.isArray(data?.items) ? data.items : [];
+    return parsed;
+  }
   if (status >= 500) {
     return build(ERROR_KIND.SERVER, `La API respondió ${status}. Revisa la consola de Django.`, status);
   }
   return build(ERROR_KIND.UNKNOWN, data?.detail || error?.message || 'Sin detalle.', status);
+}
+
+/** Every message inside a DRF error value: "msg", ["msg"] or nested [{ field: ["msg"] }]. */
+function flattenMessages(value) {
+  if (value == null) {
+    return [];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(flattenMessages);
+  }
+  if (typeof value === 'object') {
+    return Object.values(value).flatMap(flattenMessages);
+  }
+  return [String(value)];
 }
 
 /** DRF validation body: { field: ["msg"], non_field_errors: ["msg"] }. */
@@ -76,7 +99,7 @@ function splitValidationErrors(data) {
   let general = '';
   if (data && typeof data === 'object') {
     for (const [field, messages] of Object.entries(data)) {
-      const text = Array.isArray(messages) ? messages.join(' ') : String(messages);
+      const text = flattenMessages(messages).join(' ');
       if (field === 'non_field_errors' || field === 'detail') {
         general = text;
       } else {

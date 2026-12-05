@@ -29,6 +29,32 @@ describe('parseApiError', () => {
     expect(error.message).toBe('Sin credenciales.');
   });
 
+  it('flattens nested list errors (e.g. items of an order)', () => {
+    const error = parseApiError(
+      httpError(400, { items: [{}, { product_id: ['El producto 99 no existe.'] }, { quantity: ['Mínimo 1.'] }] }),
+    );
+    expect(error.fieldErrors).toEqual({ items: 'El producto 99 no existe. Mínimo 1.' });
+  });
+
+  it('gives default messages for 401 and 403 without detail', () => {
+    expect(parseApiError(httpError(401, {})).message).toBe('Ingresa con tu cuenta para continuar.');
+    expect(parseApiError(httpError(403, {})).message).toBe('Tu cuenta no tiene permiso para esta operación.');
+  });
+
+  it('maps 409 to a conflict with its per-item messages', () => {
+    const items = [{ product_id: 5, message: 'Solo queda 1 unidad de Parlante.' }];
+    const error = parseApiError(httpError(409, { detail: 'No hay existencias suficientes.', items }));
+    expect(error.kind).toBe(ERROR_KIND.CONFLICT);
+    expect(error.message).toBe('No hay existencias suficientes.');
+    expect(error.items).toEqual(items);
+  });
+
+  it('maps a 409 without items (e.g. category with products)', () => {
+    const error = parseApiError(httpError(409, { detail: 'No se puede eliminar.' }));
+    expect(error.kind).toBe(ERROR_KIND.CONFLICT);
+    expect(error.items).toEqual([]);
+  });
+
   it('maps 5xx to a server error', () => {
     expect(parseApiError(httpError(500, '<html>')).kind).toBe(ERROR_KIND.SERVER);
   });

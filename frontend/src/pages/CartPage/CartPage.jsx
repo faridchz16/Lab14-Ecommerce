@@ -1,16 +1,51 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { lineSubtotal } from '../../context/cartReducer.js';
+import { ERROR_KIND, parseApiError } from '../../services/errors.js';
+import { orderService } from '../../services/orderService.js';
 import { formatPrice } from '../../utils/currency.js';
 import './CartPage.css';
+
+const LOGIN_FOR_CART = `/ingresar?next=${encodeURIComponent('/carrito')}`;
 
 /**
  * /carrito: one line per product with image, name, unit price, editable
  * quantity (1..stock), subtotal and "Quitar", plus the provisional total.
+ * "Confirmar pedido" sends only product ids and quantities: the server
+ * computes prices, total and stock, and answers 409 if stock is missing.
  */
 function CartPage() {
   const { items, units, total, setQuantity, remove, clear } = useCart();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // The error belongs to the cart contents it was produced for: once the
+  // user edits the cart it no longer applies and disappears.
+  const [failure, setFailure] = useState({ items: null, error: null });
+  const orderError = failure.items === items ? failure.error : null;
+  const problems = Object.fromEntries((orderError?.items ?? []).map((item) => [item.product_id, item.message]));
+
+  const handleConfirm = async () => {
+    if (!isAuthenticated) {
+      navigate(LOGIN_FOR_CART);
+      return;
+    }
+    setIsSubmitting(true);
+    setFailure({ items: null, error: null });
+    try {
+      const order = await orderService.create(items);
+      clear();
+      navigate('/mis-pedidos', { state: { createdOrder: { id: order.id, total: order.total } } });
+    } catch (err) {
+      const parsed = parseApiError(err);
+      if (parsed) {
+        setFailure({ items, error: parsed });
+      }
+      setIsSubmitting(false);
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -38,7 +73,14 @@ function CartPage() {
 
       <ul className="cart-page__lines" aria-label="Productos en el carrito">
         {items.map((item) => (
-          <CartLine key={item.productId} item={item} onQuantity={setQuantity} onRemove={remove} />
+          <CartLine
+            key={item.productId}
+            item={item}
+            onQuantity={setQuantity}
+            onRemove={remove}
+            problem={problems[item.productId] ?? null}
+            disabled={isSubmitting}
+          />
         ))}
       </ul>
 
@@ -58,6 +100,13 @@ function CartPage() {
           <strong>Este total es PROVISIONAL.</strong> Se calcula con los precios que viste en el catálogo; el
           servidor vuelve a comprobar precios y existencias y confirma el total definitivo al crear el pedido.
         </p>
+
+        {orderError && <OrderErrorAlert error={orderError} />}
+
+        <button type="button" className="btn btn-primary" onClick={handleConfirm} disabled={isSubmitting}>
+          {isSubmitting ? 'Enviando pedido…' : 'Confirmar pedido'}
+        </button>
+        {!isAuthenticated && <p className="cart-page__hint">Te pediremos ingresar con tu cuenta antes de confirmar.</p>}
         <Link className="btn btn-secondary" to="/catalogo">
           Seguir comprando
         </Link>
@@ -66,7 +115,32 @@ function CartPage() {
   );
 }
 
-function CartLine({ item, onQuantity, onRemove }) {
+/** Why the order was not created. The cart is kept so the user can fix it. */
+function OrderErrorAlert({ error }) {
+  let message = error.message;
+  if (error.kind === ERROR_KIND.VALIDATION) {
+    // e.g. a product deleted from the catalog: "El producto 9 no existe."
+    message = Object.values(error.fieldErrors).join(' ') || message;
+  }
+  if (error.kind === ERROR_KIND.AUTH && error.status === 401) {
+    message = 'Tu sesión terminó. Vuelve a ingresar para confirmar el pedido; tu carrito se conserva.';
+  }
+  return (
+    <div className="cart-page__error" role="alert">
+      <strong>No se creó el pedido.</strong> {message}
+      {error.items?.length > 0 && (
+        <ul>
+          {error.items.map((item) => (
+            <li key={item.product_id}>{item.message}</li>
+          ))}
+        </ul>
+      )}
+      {error.kind === ERROR_KIND.AUTH && error.status === 401 && <Link to={LOGIN_FOR_CART}>Ingresar</Link>}
+    </div>
+  );
+}
+
+function CartLine({ item, onQuantity, onRemove, problem = null, disabled = false }) {
   const { productId, name, price, image, stock, quantity } = item;
   // Text being typed in the quantity field; null shows the cart quantity.
   const [draft, setDraft] = useState(null);
@@ -98,6 +172,7 @@ function CartLine({ item, onQuantity, onRemove }) {
         <p className="cart-line__unit">
           Precio unitario: <span>{formatPrice(price)}</span>
         </p>
+        {problem && <p className="cart-line__problem">{problem}</p>}
       </div>
 
       <div className="cart-line__quantity">
@@ -107,7 +182,7 @@ function CartLine({ item, onQuantity, onRemove }) {
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => onQuantity(productId, quantity - 1)}
-            disabled={quantity <= 1}
+            disabled={disabled || quantity <= 1}
             aria-label={`Quitar una unidad de ${name}`}
           >
             −
@@ -122,13 +197,15 @@ function CartLine({ item, onQuantity, onRemove }) {
             value={draft ?? String(quantity)}
             onChange={handleChange}
             onBlur={() => setDraft(null)}
+            disabled={disabled}
+            aria-invalid={Boolean(problem) || undefined}
             aria-describedby={`${inputId}-hint`}
           />
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => onQuantity(productId, quantity + 1)}
-            disabled={quantity >= stock}
+            disabled={disabled || quantity >= stock}
             aria-label={`Agregar una unidad de ${name}`}
           >
             +
@@ -146,6 +223,7 @@ function CartLine({ item, onQuantity, onRemove }) {
         type="button"
         className="btn btn-danger btn-sm cart-line__remove"
         onClick={() => onRemove(productId)}
+        disabled={disabled}
         aria-label={`Quitar ${name} del carrito`}
       >
         Quitar

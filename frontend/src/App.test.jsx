@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { CART_STORAGE_KEY } from './context/CartContext.jsx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
+import { CART_STORAGE_KEY } from './context/CartContext.jsx';
 import { authService } from './services/authService.js';
 import { categoryService } from './services/categoryService.js';
+import { orderService } from './services/orderService.js';
 import { productService } from './services/productService.js';
 import { clearSession, saveSession } from './services/session.js';
 import { BUYER, PROFE } from './test/authTestUtils.jsx';
@@ -18,6 +19,9 @@ vi.mock('./services/productService.js', () => ({
 }));
 vi.mock('./services/categoryService.js', () => ({
   categoryService: { listAll: vi.fn() },
+}));
+vi.mock('./services/orderService.js', () => ({
+  orderService: { create: vi.fn(), list: vi.fn() },
 }));
 
 const audio = { id: 3, name: 'Audio', slug: 'audio', description: '', product_count: 1 };
@@ -50,6 +54,7 @@ describe('Store routes', () => {
     categoryService.listAll.mockResolvedValue([audio]);
     productService.list.mockResolvedValue({ count: 1, next: null, previous: null, results: [speaker] });
     productService.get.mockResolvedValue(speaker);
+    orderService.list.mockResolvedValue({ count: 0, next: null, previous: null, results: [] });
   });
   afterEach(() => clearSession());
 
@@ -170,6 +175,55 @@ describe('Store routes', () => {
       );
       renderApp('/exams');
       expect(cartLink(3)).toBeInTheDocument();
+    });
+  });
+
+  describe('checkout', () => {
+    const cartLink = (units) =>
+      screen.getByRole('link', { name: units === 1 ? 'Carrito, 1 unidad' : `Carrito, ${units} unidades` });
+
+    it('adds, logs in from the cart, confirms and lands on Mis pedidos with the server total', async () => {
+      authService.login.mockResolvedValue({ token: 'token-de-prueba', user: BUYER });
+      orderService.create.mockResolvedValue({ id: 77, total: '189.90', status: 'pending', items: [] });
+      renderApp('/catalogo');
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Agregar al carrito: Parlante Portátil' }));
+      await userEvent.click(cartLink(1));
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
+
+      // No session: login first, then back to the cart with the same contents.
+      await userEvent.type(screen.getByLabelText('Usuario'), BUYER.username);
+      await userEvent.type(screen.getByLabelText('Contraseña'), 'clave-inventada');
+      await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Carrito' })).toBeInTheDocument();
+      expect(cartLink(1)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Mis pedidos' })).toBeInTheDocument();
+      expect(screen.getByText(/Pedido/).closest('[role="status"]')).toHaveTextContent('Pedido #77 creado');
+      expect(orderService.create).toHaveBeenCalledWith([expect.objectContaining({ productId: 5, quantity: 1 })]);
+      expect(cartLink(0)).toBeInTheDocument();
+    });
+
+    it('empties the cart when the user clicks Salir', async () => {
+      loginAs(BUYER);
+      authService.logout.mockResolvedValue(undefined);
+      window.localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify({
+          items: [{ productId: 5, name: 'Parlante Portátil', price: '189.90', image: null, stock: 20, quantity: 2 }],
+        }),
+      );
+      renderApp('/carrito');
+      expect(cartLink(2)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Salir' }));
+
+      expect(await screen.findByRole('link', { name: 'Ingresar' })).toBeInTheDocument();
+      expect(cartLink(0)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Tu carrito está vacío' })).toBeInTheDocument();
+      expect(JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY)).items).toEqual([]);
     });
   });
 });
