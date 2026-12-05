@@ -1,0 +1,55 @@
+# Caso de la última unidad (Lab 14, paso 11)
+# Producto 5 con stock = 1 en una COPIA temporal de la base de datos;
+# usuario "demo" creado solo en esa copia. El token se omite.
+
+## Intento 1
+POST /api/orders/
+Authorization: Token <token de la sesión demo>
+Content-Type: application/json
+
+{"items": [{"product_id": 5, "quantity": 1}]}
+
+HTTP 201 Created
+{
+  "id": 4,
+  "created_at": "2026-12-04T23:44:44.789754-05:00",
+  "status": "pending",
+  "status_display": "Pendiente",
+  "total": "249.00",
+  "items": [
+    {
+      "id": 6,
+      "product": {
+        "id": 5,
+        "name": "Teclado Mecánico",
+        "image": "http://127.0.0.1:8001/media/products/teclado-mecanico.png"
+      },
+      "quantity": 1,
+      "unit_price": "249.00",
+      "subtotal": "249.00"
+    }
+  ]
+}
+
+## Intento 2
+POST /api/orders/
+Authorization: Token <token de la sesión demo>
+Content-Type: application/json
+
+{"items": [{"product_id": 5, "quantity": 1}]}
+
+HTTP 409 Conflict
+{
+  "detail": "No hay existencias suficientes para completar el pedido.",
+  "items": [
+    {
+      "product_id": 5,
+      "name": "Teclado Mecánico",
+      "requested": 1,
+      "available": 0,
+      "message": "No quedan unidades de Teclado Mecánico."
+    }
+  ]
+}
+
+# Stock final del producto 5 (GET /api/products/5/): 0

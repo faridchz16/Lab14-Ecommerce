@@ -1,0 +1,15 @@
+$ cd frontend; npm run build
+
+> quiz-frontend@1.0.0 build
+> vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 140 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.48 kB │ gzip:   0.32 kB
+dist/assets/index-If4Wm31P.css   24.78 kB │ gzip:   4.59 kB
+dist/assets/index-jeqAy0DM.js   369.06 kB │ gzip: 117.18 kB
+
+✓ built in 131ms

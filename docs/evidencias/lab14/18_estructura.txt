@@ -1,0 +1,302 @@
+$ python tree.py  # git ls-files: sin node_modules, .venv, media ni bases de datos
+Lab14-Ecommerce/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── backend/
+│   ├── accounts/
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── serializers.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── agent/
+│   │   ├── __init__.py
+│   │   ├── __main__.py
+│   │   └── gateway.py
+│   ├── catalog/
+│   │   ├── management/
+│   │   │   ├── commands/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── seed_catalog.py
+│   │   │   └── __init__.py
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── pagination.py
+│   │   ├── permissions.py
+│   │   ├── serializers.py
+│   │   ├── test_api.py
+│   │   ├── test_serializers.py
+│   │   ├── testing.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── asgi.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── orders/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── services.py
+│   │   ├── test_api.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── quiz/
+│   │   ├── management/
+│   │   │   ├── commands/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── seed_quiz.py
+│   │   │   └── __init__.py
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── quiz/
+│   │   │       ├── home.html
+│   │   │       ├── redoc.html
+│   │   │       └── swagger.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── permissions.py
+│   │   ├── serializers.py
+│   │   ├── test_agent.py
+│   │   ├── test_api.py
+│   │   ├── test_cors.py
+│   │   ├── test_exam_validation.py
+│   │   ├── test_permissions.py
+│   │   ├── test_quizctl.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── manage.py
+│   ├── quizctl.py
+│   ├── README.md
+│   ├── requirements.txt
+│   └── schema.yml
+├── docs/
+│   ├── evidencias/
+│   │   ├── lab13/
+│   │   │   ├── 01_admin_categorias.png
+│   │   │   ├── 02_admin_productos_filtros.png
+│   │   │   ├── 03_api_productos_anidado.png
+│   │   │   ├── 04_api_categorias.png
+│   │   │   ├── 05_catalogo_cargando.png
+│   │   │   ├── 06_catalogo.png
+│   │   │   ├── 07_filtro_categoria.png
+│   │   │   ├── 08_catalogo_error.png
+│   │   │   ├── 09_formulario_alta.png
+│   │   │   ├── 10_producto_creado.png
+│   │   │   ├── 11_editar_producto.png
+│   │   │   ├── 12_producto_borrado.png
+│   │   │   ├── 13_catalogo_movil.png
+│   │   │   ├── 14_django_tests.txt
+│   │   │   ├── 15_npm_test.txt
+│   │   │   ├── 16_lint.txt
+│   │   │   ├── 17_build.txt
+│   │   │   └── 18_estructura.txt
+│   │   ├── lab14/
+│   │   │   ├── manual/
+│   │   │   │   ├── paso11_01_comprador1_pedido_creado.png
+│   │   │   │   ├── paso11_02_comprador2_sin_stock.png
+│   │   │   │   ├── paso11_03_respuesta_api_409.png
+│   │   │   │   ├── paso11_04a_admin_stock_0.png
+│   │   │   │   ├── paso11_04b_admin_un_pedido.png
+│   │   │   │   ├── postman_01a_login_ok_url.png
+│   │   │   │   ├── postman_01b_login_ok_respuesta.png
+│   │   │   │   ├── postman_02_login_incorrecto.png
+│   │   │   │   ├── postman_03_campos_vacios.png
+│   │   │   │   └── postman_04_me_con_token.png
+│   │   │   ├── 01_admin_pedido_con_lineas.png
+│   │   │   ├── 02_api_orders_401.png
+│   │   │   ├── 03_login.png
+│   │   │   ├── 04_login_error.png
+│   │   │   ├── 05_cabecera_con_usuario.png
+│   │   │   ├── 06_detalle_producto.png
+│   │   │   ├── 07_carrito_contador.png
+│   │   │   ├── 08_carrito.png
+│   │   │   ├── 09_carrito_tras_recargar.png
+│   │   │   ├── 10_ruta_protegida_redirige.png
+│   │   │   ├── 11_pedido_creado.png
+│   │   │   ├── 12_mis_pedidos.png
+│   │   │   ├── 13_carrito_movil.png
+│   │   │   ├── 14_django_tests.txt
+│   │   │   ├── 15_npm_test.txt
+│   │   │   ├── 16_lint.txt
+│   │   │   ├── 17_build.txt
+│   │   │   ├── 18_estructura.txt
+│   │   │   └── 19_api_ultima_unidad.txt
+│   │   ├── 00_arquitectura.png
+│   │   ├── 01_api_raiz_navegador.png
+│   │   ├── 02_api_exams_navegador.png
+│   │   ├── 03_estado_carga_esqueleto.png
+│   │   ├── 04_estado_datos_tabla.png
+│   │   ├── 05_paginacion_pagina2.png
+│   │   ├── 06_error_validacion_titulo_vacio.png
+│   │   ├── 07_error_validacion_titulo_duplicado.png
+│   │   ├── 08_formulario_alta_completo.png
+│   │   ├── 09_alta_exitosa_lista_actualizada.png
+│   │   ├── 10_confirmacion_borrado.png
+│   │   ├── 11_borrado_exitoso_lista_actualizada.png
+│   │   ├── 12_cabeceras_cors_origen_autorizado.png
+│   │   ├── 13_estado_error_servidor_apagado.png
+│   │   ├── 14_reintento_tras_levantar_servidor.png
+│   │   ├── 15_estado_error_cors_bloqueado.png
+│   │   ├── 16_consola_error_cors.png
+│   │   ├── 17_cabeceras_sin_origen_autorizado.png
+│   │   ├── 18_cors_rehabilitado_datos.png
+│   │   ├── 19_pruebas_backend.png
+│   │   ├── 20_pruebas_frontend.png
+│   │   └── 21_estructura_proyecto.png
+│   └── ENTREGABLE_LAB13.md
+├── frontend/
+│   ├── public/
+│   │   └── quiz.svg
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CategoryFilter/
+│   │   │   │   ├── CategoryFilter.css
+│   │   │   │   └── CategoryFilter.jsx
+│   │   │   ├── DeleteButton/
+│   │   │   │   ├── DeleteButton.jsx
+│   │   │   │   └── DeleteButton.test.jsx
+│   │   │   ├── ErrorMessage/
+│   │   │   │   ├── ErrorMessage.css
+│   │   │   │   ├── ErrorMessage.jsx
+│   │   │   │   └── ErrorMessage.test.jsx
+│   │   │   ├── ExamTable/
+│   │   │   │   ├── ExamTable.css
+│   │   │   │   └── ExamTable.jsx
+│   │   │   ├── Layout/
+│   │   │   │   ├── Layout.css
+│   │   │   │   ├── Layout.jsx
+│   │   │   │   └── Layout.test.jsx
+│   │   │   ├── Pagination/
+│   │   │   │   ├── Pagination.css
+│   │   │   │   ├── Pagination.jsx
+│   │   │   │   └── Pagination.test.jsx
+│   │   │   ├── ProductCard/
+│   │   │   │   ├── ProductCard.css
+│   │   │   │   ├── ProductCard.jsx
+│   │   │   │   └── ProductCard.test.jsx
+│   │   │   ├── ProductGrid/
+│   │   │   │   ├── ProductGrid.css
+│   │   │   │   └── ProductGrid.jsx
+│   │   │   ├── ProductGridSkeleton/
+│   │   │   │   ├── ProductGridSkeleton.css
+│   │   │   │   └── ProductGridSkeleton.jsx
+│   │   │   ├── ProtectedRoute/
+│   │   │   │   ├── ProtectedRoute.jsx
+│   │   │   │   └── ProtectedRoute.test.jsx
+│   │   │   └── TableSkeleton/
+│   │   │       ├── TableSkeleton.css
+│   │   │       └── TableSkeleton.jsx
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx
+│   │   │   ├── AuthContext.test.jsx
+│   │   │   ├── CartContext.jsx
+│   │   │   ├── CartContext.test.jsx
+│   │   │   ├── cartReducer.js
+│   │   │   └── cartReducer.test.js
+│   │   ├── hooks/
+│   │   │   ├── useCategories.js
+│   │   │   ├── useExams.js
+│   │   │   ├── useOrders.js
+│   │   │   ├── useProduct.js
+│   │   │   └── useProducts.js
+│   │   ├── pages/
+│   │   │   ├── CartPage/
+│   │   │   │   ├── CartPage.css
+│   │   │   │   ├── CartPage.jsx
+│   │   │   │   └── CartPage.test.jsx
+│   │   │   ├── CatalogPage/
+│   │   │   │   ├── CatalogPage.css
+│   │   │   │   ├── CatalogPage.jsx
+│   │   │   │   └── CatalogPage.test.jsx
+│   │   │   ├── ExamFormPage/
+│   │   │   │   ├── ExamFormPage.css
+│   │   │   │   ├── ExamFormPage.jsx
+│   │   │   │   └── ExamFormPage.test.jsx
+│   │   │   ├── ExamListPage/
+│   │   │   │   ├── ExamListPage.css
+│   │   │   │   ├── ExamListPage.jsx
+│   │   │   │   └── ExamListPage.test.jsx
+│   │   │   ├── LoginPage/
+│   │   │   │   ├── LoginPage.css
+│   │   │   │   ├── LoginPage.jsx
+│   │   │   │   └── LoginPage.test.jsx
+│   │   │   ├── MyOrdersPage/
+│   │   │   │   ├── MyOrdersPage.css
+│   │   │   │   ├── MyOrdersPage.jsx
+│   │   │   │   └── MyOrdersPage.test.jsx
+│   │   │   ├── NotFoundPage/
+│   │   │   │   └── NotFoundPage.jsx
+│   │   │   ├── ProductDetailPage/
+│   │   │   │   ├── ProductDetailPage.css
+│   │   │   │   ├── ProductDetailPage.jsx
+│   │   │   │   └── ProductDetailPage.test.jsx
+│   │   │   └── ProductFormPage/
+│   │   │       ├── ProductFormPage.css
+│   │   │       ├── ProductFormPage.edit.test.jsx
+│   │   │       ├── ProductFormPage.jsx
+│   │   │       └── ProductFormPage.test.jsx
+│   │   ├── services/
+│   │   │   ├── apiClient.js
+│   │   │   ├── apiClient.test.js
+│   │   │   ├── authService.js
+│   │   │   ├── authService.test.js
+│   │   │   ├── categoryService.js
+│   │   │   ├── categoryService.test.js
+│   │   │   ├── config.js
+│   │   │   ├── errors.js
+│   │   │   ├── errors.test.js
+│   │   │   ├── examService.js
+│   │   │   ├── examService.test.js
+│   │   │   ├── orderService.js
+│   │   │   ├── orderService.test.js
+│   │   │   ├── productService.js
+│   │   │   ├── productService.test.js
+│   │   │   ├── requestUtils.js
+│   │   │   ├── requestUtils.test.js
+│   │   │   ├── session.js
+│   │   │   └── session.test.js
+│   │   ├── test/
+│   │   │   └── authTestUtils.jsx
+│   │   ├── utils/
+│   │   │   ├── currency.js
+│   │   │   ├── currency.test.js
+│   │   │   ├── date.js
+│   │   │   ├── safeRedirect.js
+│   │   │   ├── safeRedirect.test.js
+│   │   │   └── stock.js
+│   │   ├── App.jsx
+│   │   ├── App.test.jsx
+│   │   ├── index.css
+│   │   ├── main.jsx
+│   │   └── setupTests.js
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+└── README.md

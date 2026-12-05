@@ -1,0 +1,211 @@
+$ cd backend; python manage.py test -v 2
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 164 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: accounts, corsheaders, django_filters, drf_spectacular, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, authtoken, catalog, contenttypes, orders, quiz, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying catalog.0001_initial... OK
+  Applying orders.0001_initial... OK
+  Applying quiz.0001_initial... OK
+  Applying sessions.0001_initial...test_existing_routes_still_work (accounts.tests.AuthRoutesTests.test_existing_routes_still_work) ... E:\ClaudeCode\Lab14-Ecommerce\backend\quiz\serializers.py: Warning [ExamViewSet > ExamSerializer]: unable to resolve type hint for function "get_question_count". Consider using a type hint or @extend_schema_field. Defaulting to string.
+ok
+test_login_me_logout_flow (accounts.tests.AuthRoutesTests.test_login_me_logout_flow) ... ok
+test_login_wrong_password_route_returns_401 (accounts.tests.AuthRoutesTests.test_login_wrong_password_route_returns_401) ... ok
+test_me_is_get_only (accounts.tests.AuthRoutesTests.test_me_is_get_only) ... ok
+test_blank_fields_rejected (accounts.tests.LoginSerializerTests.test_blank_fields_rejected) ... ok
+test_both_fields_required (accounts.tests.LoginSerializerTests.test_both_fields_required) ... ok
+test_empty_fields_return_400 (accounts.tests.LoginViewTests.test_empty_fields_return_400) ... ok
+test_inactive_user_returns_401 (accounts.tests.LoginViewTests.test_inactive_user_returns_401) ... ok
+test_missing_fields_return_400 (accounts.tests.LoginViewTests.test_missing_fields_return_400) ... ok
+test_second_login_reuses_token (accounts.tests.LoginViewTests.test_second_login_reuses_token) ... ok
+test_stale_token_header_does_not_block_login (accounts.tests.LoginViewTests.test_stale_token_header_does_not_block_login) ... ok
+test_success_returns_token_and_user (accounts.tests.LoginViewTests.test_success_returns_token_and_user) ... ok
+test_unknown_user_returns_401 (accounts.tests.LoginViewTests.test_unknown_user_returns_401) ... ok
+test_wrong_password_returns_401 (accounts.tests.LoginViewTests.test_wrong_password_returns_401) ... ok
+test_anonymous_gets_401 (accounts.tests.LogoutViewTests.test_anonymous_gets_401) ... ok
+test_deletes_token_and_returns_204 (accounts.tests.LogoutViewTests.test_deletes_token_and_returns_204) ... ok
+test_anonymous_gets_401 (accounts.tests.MeViewTests.test_anonymous_gets_401) ... ok
+test_returns_current_user (accounts.tests.MeViewTests.test_returns_current_user) ... ok
+test_fields (accounts.tests.UserSerializerTests.test_fields) ... ok
+test_is_profe_true_for_profe_group (accounts.tests.UserSerializerTests.test_is_profe_true_for_profe_group) ... ok
+test_buyer_and_agent_cannot_write_categories (catalog.test_api.CategoryApiTests.test_buyer_and_agent_cannot_write_categories) ... ok
+test_create_requires_token (catalog.test_api.CategoryApiTests.test_create_requires_token) ... ok
+test_delete_category_with_products_returns_conflict (catalog.test_api.CategoryApiTests.test_delete_category_with_products_returns_conflict) ... ok
+test_delete_empty_category (catalog.test_api.CategoryApiTests.test_delete_empty_category) ... ok
+test_list_is_public_with_product_count (catalog.test_api.CategoryApiTests.test_list_is_public_with_product_count) ... ok
+test_list_runs_a_fixed_number_of_queries (catalog.test_api.CategoryApiTests.test_list_runs_a_fixed_number_of_queries) ... ok
+test_filter_with_unknown_category_is_rejected (catalog.test_api.ProductListTests.test_filter_with_unknown_category_is_rejected) ... ok
+test_filters_by_category (catalog.test_api.ProductListTests.test_filters_by_category) ... ok
+test_list_is_public_and_nests_category (catalog.test_api.ProductListTests.test_list_is_public_and_nests_category) ... ok
+test_list_runs_a_fixed_number_of_queries (catalog.test_api.ProductListTests.test_list_runs_a_fixed_number_of_queries) ... ok
+test_page_size_is_capped (catalog.test_api.ProductListTests.test_page_size_is_capped) ... ok
+test_paginates_twelve_per_page (catalog.test_api.ProductListTests.test_paginates_twelve_per_page) ... ok
+test_query_count_does_not_grow_with_products (catalog.test_api.ProductListTests.test_query_count_does_not_grow_with_products) ... ok
+test_retrieve_product (catalog.test_api.ProductListTests.test_retrieve_product) ... ok
+test_searches_by_name (catalog.test_api.ProductListTests.test_searches_by_name) ... ok
+test_agent_only_reads_the_catalog (catalog.test_api.ProductPermissionTests.test_agent_only_reads_the_catalog) ... ok
+test_anonymous_cannot_create (catalog.test_api.ProductPermissionTests.test_anonymous_cannot_create) ... ok
+test_anonymous_cannot_delete (catalog.test_api.ProductPermissionTests.test_anonymous_cannot_delete) ... ok
+test_anonymous_cannot_update (catalog.test_api.ProductPermissionTests.test_anonymous_cannot_update) ... ok
+test_buyer_reads_but_cannot_create_or_update (catalog.test_api.ProductPermissionTests.test_buyer_reads_but_cannot_create_or_update) ... ok
+test_invalid_token_is_rejected (catalog.test_api.ProductPermissionTests.test_invalid_token_is_rejected) ... ok
+test_staff_without_group_can_write (catalog.test_api.ProductPermissionTests.test_staff_without_group_can_write) ... ok
+test_user_outside_profe_group_cannot_write (catalog.test_api.ProductPermissionTests.test_user_outside_profe_group_cannot_write) ... ok
+test_create_with_category_id (catalog.test_api.ProductWriteTests.test_create_with_category_id) ... ok
+test_create_with_image_as_multipart (catalog.test_api.ProductWriteTests.test_create_with_image_as_multipart) ... ok
+test_create_with_negative_price_is_rejected (catalog.test_api.ProductWriteTests.test_create_with_negative_price_is_rejected) ... ok
+test_create_without_category_id_is_rejected (catalog.test_api.ProductWriteTests.test_create_without_category_id_is_rejected) ... ok
+test_delete (catalog.test_api.ProductWriteTests.test_delete) ... ok
+test_full_update (catalog.test_api.ProductWriteTests.test_full_update) ... ok
+test_partial_update (catalog.test_api.ProductWriteTests.test_partial_update) ... ok
+test_quiz_endpoints_are_untouched (catalog.test_api.QuizRoutesStillWorkTests.test_quiz_endpoints_are_untouched) ... ok
+test_duplicate_slug_is_rejected (catalog.test_serializers.CategorySerializerTests.test_duplicate_slug_is_rejected) ... ok
+test_fields (catalog.test_serializers.CategorySerializerTests.test_fields) ... ok
+test_product_count_is_read_only (catalog.test_serializers.CategorySerializerTests.test_product_count_is_read_only) ... ok
+test_product_count_uses_annotation (catalog.test_serializers.CategorySerializerTests.test_product_count_uses_annotation) ... ok
+test_product_count_uses_context_map (catalog.test_serializers.CategorySerializerTests.test_product_count_uses_context_map) ... ok
+test_category_id_is_required (catalog.test_serializers.ProductSerializerTests.test_category_id_is_required) ... ok
+test_creates_with_category_id (catalog.test_serializers.ProductSerializerTests.test_creates_with_category_id) ... ok
+test_creates_with_uploaded_image (catalog.test_serializers.ProductSerializerTests.test_creates_with_uploaded_image) ... ok
+test_image_is_absolute_url (catalog.test_serializers.ProductSerializerTests.test_image_is_absolute_url) ... ok
+test_image_is_none_when_missing (catalog.test_serializers.ProductSerializerTests.test_image_is_none_when_missing) ... ok
+test_negative_price_is_rejected (catalog.test_serializers.ProductSerializerTests.test_negative_price_is_rejected) ... ok
+test_negative_stock_is_rejected (catalog.test_serializers.ProductSerializerTests.test_negative_stock_is_rejected) ... ok
+test_nested_category_is_ignored_on_write (catalog.test_serializers.ProductSerializerTests.test_nested_category_is_ignored_on_write) ... ok
+test_nests_full_category_on_read (catalog.test_serializers.ProductSerializerTests.test_nests_full_category_on_read) ... ok
+test_output_fields (catalog.test_serializers.ProductSerializerTests.test_output_fields) ... ok
+test_partial_update_keeps_category (catalog.test_serializers.ProductSerializerTests.test_partial_update_keeps_category) ... ok
+test_price_must_be_a_number (catalog.test_serializers.ProductSerializerTests.test_price_must_be_a_number) ... ok
+test_price_with_too_many_decimals_is_rejected (catalog.test_serializers.ProductSerializerTests.test_price_with_too_many_decimals_is_rejected) ... ok
+test_rejects_file_that_is_not_an_image (catalog.test_serializers.ProductSerializerTests.test_rejects_file_that_is_not_an_image) ... ok
+test_unknown_category_id_is_rejected (catalog.test_serializers.ProductSerializerTests.test_unknown_category_id_is_rejected) ... ok
+test_zero_price_is_accepted (catalog.test_serializers.ProductSerializerTests.test_zero_price_is_accepted) ... ok
+test_name_is_unique (catalog.tests.CategoryModelTests.test_name_is_unique) ... ok
+test_ordered_by_name (catalog.tests.CategoryModelTests.test_ordered_by_name) ... ok
+test_slug_is_unique (catalog.tests.CategoryModelTests.test_slug_is_unique) ... ok
+test_spanish_verbose_names (catalog.tests.CategoryModelTests.test_spanish_verbose_names) ... ok
+test_str_returns_name (catalog.tests.CategoryModelTests.test_str_returns_name) ... ok
+test_category_exposes_products (catalog.tests.ProductModelTests.test_category_exposes_products) ... ok
+test_category_with_products_cannot_be_deleted (catalog.tests.ProductModelTests.test_category_with_products_cannot_be_deleted) ... ok
+test_created_at_is_set (catalog.tests.ProductModelTests.test_created_at_is_set) ... ok
+test_image_is_uploaded_to_products_folder (catalog.tests.ProductModelTests.test_image_is_uploaded_to_products_folder) ... ok
+test_negative_price_fails_validation (catalog.tests.ProductModelTests.test_negative_price_fails_validation) ... ok
+test_negative_price_rejected_by_database (catalog.tests.ProductModelTests.test_negative_price_rejected_by_database) ... ok
+test_negative_stock_fails_validation (catalog.tests.ProductModelTests.test_negative_stock_fails_validation) ... ok
+test_ordered_by_name (catalog.tests.ProductModelTests.test_ordered_by_name) ... ok
+test_spanish_verbose_names (catalog.tests.ProductModelTests.test_spanish_verbose_names) ... ok
+test_str_returns_name (catalog.tests.ProductModelTests.test_str_returns_name) ... ok
+test_zero_price_is_valid (catalog.tests.ProductModelTests.test_zero_price_is_valid) ... ok
+test_creates_categories_and_products (catalog.tests.SeedCatalogCommandTests.test_creates_categories_and_products) ... ok
+test_every_category_has_products (catalog.tests.SeedCatalogCommandTests.test_every_category_has_products) ... ok
+test_every_product_has_a_png_image (catalog.tests.SeedCatalogCommandTests.test_every_product_has_a_png_image) ... ok
+test_image_background_matches_category_color (catalog.tests.SeedCatalogCommandTests.test_image_background_matches_category_color) ... ok
+test_regenerates_missing_image_without_renaming (catalog.tests.SeedCatalogCommandTests.test_regenerates_missing_image_without_renaming) ... ok
+test_renders_with_builtin_font_when_no_truetype_font_exists (catalog.tests.SeedCatalogCommandTests.test_renders_with_builtin_font_when_no_truetype_font_exists) ... ok
+test_restores_seed_values (catalog.tests.SeedCatalogCommandTests.test_restores_seed_values) ... ok
+test_running_twice_does_not_duplicate (catalog.tests.SeedCatalogCommandTests.test_running_twice_does_not_duplicate) ... ok
+test_strip_accents (catalog.tests.SeedCatalogCommandTests.test_strip_accents) ... ok
+test_409_lists_a_message_per_product (orders.test_api.CreateOrderTests.test_409_lists_a_message_per_product) ... ok
+test_buying_the_last_unit_then_nothing_is_left (orders.test_api.CreateOrderTests.test_buying_the_last_unit_then_nothing_is_left) ... ok
+test_creates_pending_order_with_lines (orders.test_api.CreateOrderTests.test_creates_pending_order_with_lines) ... ok
+test_insufficient_stock_returns_409_and_changes_nothing (orders.test_api.CreateOrderTests.test_insufficient_stock_returns_409_and_changes_nothing) ... ok
+test_prices_status_and_total_sent_by_the_client_are_ignored (orders.test_api.CreateOrderTests.test_prices_status_and_total_sent_by_the_client_are_ignored) ... ok
+test_rejects_quantity_below_one (orders.test_api.CreateOrderTests.test_rejects_quantity_below_one) ... ok
+test_rejects_repeated_products (orders.test_api.CreateOrderTests.test_rejects_repeated_products) ... ok
+test_rejects_unknown_product (orders.test_api.CreateOrderTests.test_rejects_unknown_product) ... ok
+test_requires_at_least_one_item (orders.test_api.CreateOrderTests.test_requires_at_least_one_item) ... ok
+test_requires_authentication (orders.test_api.CreateOrderTests.test_requires_authentication) ... ok
+test_stock_is_discounted (orders.test_api.CreateOrderTests.test_stock_is_discounted) ... ok
+test_total_is_calculated_by_the_server (orders.test_api.CreateOrderTests.test_total_is_calculated_by_the_server) ... ok
+test_unit_price_keeps_the_price_of_the_purchase (orders.test_api.CreateOrderTests.test_unit_price_keeps_the_price_of_the_purchase) ... ok
+test_update_and_delete_are_not_allowed (orders.test_api.CreateOrderTests.test_update_and_delete_are_not_allowed) ... ok
+test_works_with_a_token (orders.test_api.CreateOrderTests.test_works_with_a_token) ... ok
+test_another_users_order_answers_404 (orders.test_api.ListOrderTests.test_another_users_order_answers_404) ... ok
+test_list_runs_a_fixed_number_of_queries (orders.test_api.ListOrderTests.test_list_runs_a_fixed_number_of_queries) ... ok
+test_lists_only_the_users_orders_newest_first (orders.test_api.ListOrderTests.test_lists_only_the_users_orders_newest_first) ... ok
+test_retrieve_own_order (orders.test_api.ListOrderTests.test_retrieve_own_order) ... ok
+test_add_order_with_item_through_admin (orders.tests.OrderAdminTests.test_add_order_with_item_through_admin) ... ok
+test_admin_configuration (orders.tests.OrderAdminTests.test_admin_configuration) ... ok
+test_change_page_shows_items_inline_with_subtotal (orders.tests.OrderAdminTests.test_change_page_shows_items_inline_with_subtotal) ... ok
+test_changelist_loads (orders.tests.OrderAdminTests.test_changelist_loads) ... ok
+test_filter_by_status (orders.tests.OrderAdminTests.test_filter_by_status) ... ok
+test_inline_rejects_zero_quantity (orders.tests.OrderAdminTests.test_inline_rejects_zero_quantity) ... ok
+test_models_registered (orders.tests.OrderAdminTests.test_models_registered) ... ok
+test_search_by_username (orders.tests.OrderAdminTests.test_search_by_username) ... ok
+test_deleting_order_deletes_items (orders.tests.OrderItemModelTests.test_deleting_order_deletes_items) ... ok
+test_negative_unit_price_rejected_by_database (orders.tests.OrderItemModelTests.test_negative_unit_price_rejected_by_database) ... ok
+test_product_in_order_cannot_be_deleted (orders.tests.OrderItemModelTests.test_product_in_order_cannot_be_deleted) ... ok
+test_quantity_zero_fails_validation (orders.tests.OrderItemModelTests.test_quantity_zero_fails_validation) ... ok
+test_quantity_zero_rejected_by_database (orders.tests.OrderItemModelTests.test_quantity_zero_rejected_by_database) ... ok
+test_related_name_items (orders.tests.OrderItemModelTests.test_related_name_items) ... ok
+test_str (orders.tests.OrderItemModelTests.test_str) ... ok
+test_subtotal_is_unit_price_times_quantity (orders.tests.OrderItemModelTests.test_subtotal_is_unit_price_times_quantity) ... ok
+test_subtotal_of_unsaved_empty_item_is_zero (orders.tests.OrderItemModelTests.test_subtotal_of_unsaved_empty_item_is_zero) ... ok
+test_unit_price_keeps_purchase_price (orders.tests.OrderItemModelTests.test_unit_price_keeps_purchase_price) ... ok
+test_verbose_names_in_spanish (orders.tests.OrderItemModelTests.test_verbose_names_in_spanish) ... ok
+test_defaults (orders.tests.OrderModelTests.test_defaults) ... ok
+test_deleting_user_deletes_orders (orders.tests.OrderModelTests.test_deleting_user_deletes_orders) ... ok
+test_invalid_status_fails_validation (orders.tests.OrderModelTests.test_invalid_status_fails_validation) ... ok
+test_negative_total_rejected_by_database (orders.tests.OrderModelTests.test_negative_total_rejected_by_database) ... ok
+test_ordered_most_recent_first (orders.tests.OrderModelTests.test_ordered_most_recent_first) ... ok
+test_related_name_orders (orders.tests.OrderModelTests.test_related_name_orders) ... ok
+test_status_choices (orders.tests.OrderModelTests.test_status_choices) ... ok
+test_str_includes_id_and_user (orders.tests.OrderModelTests.test_str_includes_id_and_user) ... ok
+test_verbose_names_in_spanish (orders.tests.OrderModelTests.test_verbose_names_in_spanish) ... ok
+test_invalid_intent_rejected (quiz.test_agent.AgentGatewayTestCase.test_invalid_intent_rejected) ... ok
+test_exam_list (quiz.test_api.ApiTestCase.test_exam_list) ... ok
+test_question_validation_exactly_one_correct (quiz.test_api.ApiTestCase.test_question_validation_exactly_one_correct) ... ok
+test_admin_is_not_exposed_cross_origin (quiz.test_cors.CorsTestCase.test_admin_is_not_exposed_cross_origin) ... ok
+test_allowed_origin_receives_header (quiz.test_cors.CorsTestCase.test_allowed_origin_receives_header) ... ok
+test_foreign_origin_is_not_authorized (quiz.test_cors.CorsTestCase.test_foreign_origin_is_not_authorized) ... ok
+test_no_wildcard_is_used (quiz.test_cors.CorsTestCase.test_no_wildcard_is_used) ... ok
+test_preflight_allows_delete_with_authorization (quiz.test_cors.CorsTestCase.test_preflight_allows_delete_with_authorization) ... ok
+test_anonymous_user_cannot_create (quiz.test_exam_validation.ExamValidationTestCase.test_anonymous_user_cannot_create) ... ok
+test_duplicate_title_is_rejected_case_insensitive (quiz.test_exam_validation.ExamValidationTestCase.test_duplicate_title_is_rejected_case_insensitive) ... ok
+test_empty_title_returns_field_error (quiz.test_exam_validation.ExamValidationTestCase.test_empty_title_returns_field_error) ... ok
+test_list_includes_question_count (quiz.test_exam_validation.ExamValidationTestCase.test_list_includes_question_count) ... ok
+test_missing_title_returns_field_error (quiz.test_exam_validation.ExamValidationTestCase.test_missing_title_returns_field_error) ... ok
+test_short_title_is_rejected (quiz.test_exam_validation.ExamValidationTestCase.test_short_title_is_rejected) ... ok
+test_valid_exam_is_created_and_trimmed (quiz.test_exam_validation.ExamValidationTestCase.test_valid_exam_is_created_and_trimmed) ... ok
+test_agent_can_create_and_modify (quiz.test_permissions.PermissionsTestCase.test_agent_can_create_and_modify) ... ok
+test_agent_cannot_delete (quiz.test_permissions.PermissionsTestCase.test_agent_cannot_delete) ... ok
+test_human_can_delete (quiz.test_permissions.PermissionsTestCase.test_human_can_delete) ... ok
+test_build_question_body (quiz.test_quizctl.QuizCtlTestCase.test_build_question_body) ... ok
+test_get_exit_code (quiz.test_quizctl.QuizCtlTestCase.test_get_exit_code) ... ok
+
+----------------------------------------------------------------------
+Ran 164 tests in 16.368s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+Plan Hash: b99cb82f0dc1
+REJECTED: Operation 'run_sql' is not permitted.
+Plan Hash: 5c087574a4a5
+REJECTED: Invalid or unsafe intent format.

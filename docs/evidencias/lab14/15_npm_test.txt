@@ -1,0 +1,22 @@
+$ cd frontend; npm test
+
+> quiz-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 E:/ClaudeCode/Lab14-Ecommerce/frontend
+
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+ Test Files  30 passed (30)
+      Tests  280 passed (280)
+   Start at  23:46:08
+   Duration  7.99s (environment 57%, tests 20%, setup 13%, import 9%, transform 1%, worker 1%)
+
+Environment  jsdom was created 30 times · 56.92s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
