@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'django_filters',
     'quiz',
     'catalog',
+    'orders',
 ]
 
 MIDDLEWARE = [
