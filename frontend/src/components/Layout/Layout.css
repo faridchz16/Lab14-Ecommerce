@@ -57,6 +57,12 @@
   background: #f0f2f7;
 }
 
+.layout__nav a.layout__nav-secondary {
+  margin-left: 8px;
+  border-left: 1px solid var(--color-border);
+  border-radius: 0 8px 8px 0;
+}
+
 .layout__nav a.active {
   background: #eef0ff;
   color: var(--color-primary);

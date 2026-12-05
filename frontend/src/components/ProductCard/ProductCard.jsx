@@ -1,20 +1,8 @@
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../../utils/currency.js';
+import { stockStatus } from '../../utils/stock.js';
 import DeleteButton from '../DeleteButton/DeleteButton.jsx';
 import './ProductCard.css';
-
-// At or below this stock the card warns that few units are left.
-const LOW_STOCK = 3;
-
-function stockStatus(stock) {
-  if (stock <= 0) {
-    return { level: 'out', text: 'Agotado' };
-  }
-  if (stock <= LOW_STOCK) {
-    return { level: 'low', text: `Últimas ${stock} ${stock === 1 ? 'unidad' : 'unidades'}` };
-  }
-  return { level: 'ok', text: `${stock} unidades disponibles` };
-}
 
 /**
  * Catalog card: image, nested category, name, price in soles and stock.
@@ -40,7 +28,9 @@ function ProductCard({ product, editPath, onDelete, isDeleting = false, deleteEr
       <div className="product-card__body">
         {category && <span className="product-card__category">{category.name}</span>}
         <h2 className="product-card__name" id={titleId}>
-          {name}
+          <Link className="product-card__link" to={`/catalogo/${id}`}>
+            {name}
+          </Link>
         </h2>
         <p className="product-card__price">{formatPrice(price)}</p>
         <p className={`product-card__stock product-card__stock--${status.level}`}>{status.text}</p>

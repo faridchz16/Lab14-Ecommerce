@@ -53,10 +53,12 @@ function Layout() {
         </div>
         <nav className="layout__nav">
           <NavLink to="/catalogo">Catálogo</NavLink>
-          <NavLink to="/exams" end>
+          <NavLink to="/carrito">Carrito</NavLink>
+          <NavLink to="/mis-pedidos">Mis pedidos</NavLink>
+          {/* Lab 12 quizzes stay reachable; "Nuevo examen" is on that page. */}
+          <NavLink to="/exams" className={({ isActive }) => `layout__nav-secondary${isActive ? ' active' : ''}`}>
             Exámenes
           </NavLink>
-          <NavLink to="/exams/new">Nuevo examen</NavLink>
         </nav>
         <SessionMenu />
       </header>

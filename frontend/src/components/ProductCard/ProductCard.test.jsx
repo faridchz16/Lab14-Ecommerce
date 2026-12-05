@@ -14,7 +14,12 @@ const baseProduct = {
   category: { id: 2, name: 'Accesorios', slug: 'accesorios', description: '', product_count: 3 },
 };
 
-const renderCard = (overrides = {}) => render(<ProductCard product={{ ...baseProduct, ...overrides }} />);
+const renderCard = (overrides = {}) =>
+  render(
+    <MemoryRouter>
+      <ProductCard product={{ ...baseProduct, ...overrides }} />
+    </MemoryRouter>,
+  );
 
 describe('ProductCard', () => {
   it('shows image, name, category and price in soles', () => {
@@ -41,10 +46,15 @@ describe('ProductCard', () => {
     expect(screen.getByRole('img', { name: 'Teclado Mecánico (sin imagen)' })).toHaveTextContent('T');
   });
 
+  it('links the name to the product detail', () => {
+    renderCard();
+    expect(screen.getByRole('link', { name: 'Teclado Mecánico' })).toHaveAttribute('href', '/catalogo/4');
+  });
+
   it('has no actions unless they are requested', () => {
     renderCard();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Editar/ })).not.toBeInTheDocument();
   });
 
   describe('with actions', () => {

@@ -111,3 +111,14 @@
     transform: none;
   }
 }
+
+.product-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card__link:hover,
+.product-card__link:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
