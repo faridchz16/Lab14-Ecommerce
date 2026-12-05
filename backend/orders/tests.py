@@ -142,3 +142,94 @@ class OrderItemModelTests(TestCase):
     def test_verbose_names_in_spanish(self):
         self.assertEqual(OrderItem._meta.verbose_name, 'línea de pedido')
         self.assertEqual(OrderItem._meta.verbose_name_plural, 'líneas de pedido')
+
+
+class OrderAdminTests(TestCase):
+    def setUp(self):
+        # Invented staff user, logged in without a password.
+        self.admin_user = User.objects.create_superuser(username='admin_prueba', email='')
+        self.client.force_login(self.admin_user)
+        self.buyer = make_user('comprador_prueba')
+        self.other_buyer = make_user('otro_prueba')
+        self.product = make_product()
+        self.order = Order.objects.create(user=self.buyer, total=Decimal('99.80'))
+        OrderItem.objects.create(
+            order=self.order, product=self.product, quantity=2, unit_price=Decimal('49.90')
+        )
+        self.paid_order = Order.objects.create(user=self.other_buyer, status=Order.Status.PAID)
+
+    def test_models_registered(self):
+        from django.contrib import admin as django_admin
+
+        self.assertIn(Order, django_admin.site._registry)
+        self.assertNotIn(OrderItem, django_admin.site._registry)
+
+    def test_admin_configuration(self):
+        from django.contrib import admin as django_admin
+
+        from orders.admin import OrderItemInline
+
+        order_admin = django_admin.site._registry[Order]
+        self.assertIn('status', order_admin.list_filter)
+        self.assertIn('created_at', order_admin.list_filter)
+        self.assertIn('user__username', order_admin.search_fields)
+        self.assertEqual(order_admin.inlines, [OrderItemInline])
+        self.assertEqual(
+            OrderItemInline.fields, ('product', 'quantity', 'unit_price', 'subtotal')
+        )
+
+    def test_changelist_loads(self):
+        response = self.client.get('/admin/orders/order/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'comprador_prueba')
+        self.assertContains(response, 'otro_prueba')
+
+    def test_filter_by_status(self):
+        response = self.client.get('/admin/orders/order/', {'status__exact': 'paid'})
+        self.assertEqual(list(response.context['cl'].queryset), [self.paid_order])
+
+    def test_search_by_username(self):
+        response = self.client.get('/admin/orders/order/', {'q': 'comprador'})
+        self.assertEqual(list(response.context['cl'].queryset), [self.order])
+
+    def test_change_page_shows_items_inline_with_subtotal(self):
+        response = self.client.get(f'/admin/orders/order/{self.order.pk}/change/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Líneas de pedido')
+        self.assertContains(response, 'Mouse inalámbrico')
+        self.assertContains(response, '<p>99.80</p>', html=False)  # subtotal 2 × 49.90
+
+    def test_add_order_with_item_through_admin(self):
+        data = {
+            'user': self.buyer.pk,
+            'status': 'pending',
+            'total': '49.90',
+            'items-TOTAL_FORMS': '1',
+            'items-INITIAL_FORMS': '0',
+            'items-MIN_NUM_FORMS': '0',
+            'items-MAX_NUM_FORMS': '1000',
+            'items-0-product': self.product.pk,
+            'items-0-quantity': '1',
+            'items-0-unit_price': '49.90',
+        }
+        response = self.client.post('/admin/orders/order/add/', data)
+        self.assertEqual(response.status_code, 302)
+        new_order = Order.objects.exclude(pk__in=[self.order.pk, self.paid_order.pk]).get()
+        self.assertEqual(new_order.items.get().subtotal, Decimal('49.90'))
+
+    def test_inline_rejects_zero_quantity(self):
+        data = {
+            'user': self.buyer.pk,
+            'status': 'pending',
+            'total': '0',
+            'items-TOTAL_FORMS': '1',
+            'items-INITIAL_FORMS': '0',
+            'items-MIN_NUM_FORMS': '0',
+            'items-MAX_NUM_FORMS': '1000',
+            'items-0-product': self.product.pk,
+            'items-0-quantity': '0',
+            'items-0-unit_price': '49.90',
+        }
+        response = self.client.post('/admin/orders/order/add/', data)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Order.objects.count(), 2)
